@@ -86,10 +86,13 @@ def settings_of(settings_store: Any) -> dict[str, Any]:
 
 
 def _fal_key(settings: dict[str, Any]) -> str:
+    """What a painting is started with: the fal.ai key, else whatever else the
+    host paints with (its OpenAI, Gemini or own image server under Settings ›
+    Generative AI), as the widgets' own paintings do."""
     try:
         from app import fal
 
-        return str(fal.resolve_key(settings) or "")
+        return str(fal.painting_key(settings) or "")
     except Exception:  # noqa: BLE001 - outside the host: the core's own setting
         return str(settings.get("fal_api_key") or "")
 
@@ -130,7 +133,11 @@ def blueprint() -> Any:
         fal_key = _fal_key(st)
         cap = P.ART.cap(st)
         if not fal_key:
-            return "Add a fal.ai key in the Overhead Core settings first.", "warn"
+            return (
+                "Add a fal.ai key in the Overhead Core settings, or a painter under "
+                "Settings › Generative AI, first.",
+                "warn",
+            )
         if cap < P.UNLIMITED and P.ART.budget_used(dd) >= cap:
             return (
                 f"To-day's painting budget of {P.dollars(cap)} is spent. Raise it in the Overhead Core settings.",
@@ -210,6 +217,7 @@ def blueprint() -> Any:
             "by": photo.get("by") or "",
             "link": photo.get("link") or "",
             "aspect": "4:3",
+            "prompt": str(st.get("prompt_override") or "").strip()[:4000],
         }
         return start(dd, st, key, payload, f"{reg}, {typ}")
 

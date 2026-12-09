@@ -1130,9 +1130,37 @@ def fleet_key(
     )
 
 
+class _Blank(dict):  # type: ignore[type-arg]
+    """A placeholder nobody filled in is left as it was typed."""
+
+    def __missing__(self, name: str) -> str:
+        return "{" + name + "}"
+
+
+def own_prompt(job: dict[str, Any], how: str) -> str:
+    """The operator's prompt override with the aircraft filled in, or empty."""
+    tmpl = str(job.get("prompt") or "").strip()
+    if not tmpl or job.get("ufo"):
+        return ""
+    air = str(job.get("air") or "").strip()
+    with contextlib.suppress(ValueError, IndexError):
+        return tmpl.format_map(
+            _Blank(
+                typ=job.get("typ") or "aircraft",
+                reg=job.get("reg") or job.get("from_reg") or "",
+                air="" if air.lower() == "private" else air,
+                style=how,
+            )
+        )
+    return tmpl
+
+
 def prompt_for(job: dict[str, Any]) -> str:
     _label, how = style_of(job.get("style"))
     how = str(job.get("how") or how).replace("{kind}", "aircraft")
+    own = own_prompt(job, how)
+    if own:
+        return own
     if job.get("ufo"):
         cid = str(job["ufo"]) if str(job["ufo"]) in UFOS else "saucer"
         what = UFOS[cid][1]
