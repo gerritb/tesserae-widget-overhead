@@ -2952,3 +2952,14 @@ def test_the_core_offers_the_prompt_override() -> None:
     manifest = json.loads((ROOT / "overhead_core" / "plugin.json").read_text())
     field = next(f for f in manifest["settings"] if f["name"] == "prompt_override")
     assert field["type"] == "textarea" and field["default"] == ""
+
+
+def test_a_queued_painting_uses_the_override_saved_since(tmp_path):
+    """A painting held or queued before the override was set paints with the one saved now."""
+    job = {"photo": "", "typ": "Airbus A320", "reg": "D-AIUD", "air": "Eurowings"}
+    assert P.current_prompt(tmp_path, "") == ""
+    P.remember_prompt(tmp_path, "Draw the {typ} of {air}")
+    j = {**job, "prompt": P.current_prompt(tmp_path, "")}
+    assert P.prompt_for(j) == "Draw the Airbus A320 of Eurowings"
+    P.remember_prompt(tmp_path, "")
+    assert P.current_prompt(tmp_path, "old") == ""

@@ -638,6 +638,7 @@ def fetch(
     fal_key = art.key
     # the operator's own prompt, for every aircraft painting (Overhead Core's settings)
     own_prompt = str(settings.get("prompt_override") or "").strip()[:4000]
+    P.remember_prompt(data_dir, own_prompt)
     # the gaps in the cut-outs: cheap, and started even from a preview, a few at a time
     masks = (
         P.MASKS.open({**ctx, "settled": True}, settings, subject=subject_id(options))

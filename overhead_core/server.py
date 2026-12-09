@@ -219,6 +219,7 @@ def blueprint() -> Any:
             "aspect": "4:3",
             "prompt": str(st.get("prompt_override") or "").strip()[:4000],
         }
+        P.remember_prompt(dd, payload["prompt"])
         return start(dd, st, key, payload, f"{reg}, {typ}")
 
     def paint_on_its_own(key: str, dd: Path) -> str:
