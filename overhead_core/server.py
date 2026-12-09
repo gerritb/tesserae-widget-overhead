@@ -125,6 +125,18 @@ def blueprint() -> Any:
     def settings() -> dict[str, Any]:
         return settings_of(current_app.config.get("SETTINGS_STORE"))
 
+    @bp.record_once
+    def _prompt_at_start(state: Any) -> None:
+        """Save the prompt override for the painter as Tesserae starts: the queue
+        it kept over a restart starts painting before any dashboard renders."""
+        with contextlib.suppress(Exception):
+            app = state.app
+            st = settings_of(app.config.get("SETTINGS_STORE"))
+            for pl in app.config["PLUGIN_REGISTRY"].plugins.values():
+                with contextlib.suppress(OSError, AttributeError):
+                    if Path(pl.path).resolve() == _HERE:
+                        P.remember_prompt(Path(pl.data_dir), str(st.get("prompt_override") or ""))
+
     def back() -> Any:
         return redirect(P.ART.href)
 
